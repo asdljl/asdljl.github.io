@@ -1,0 +1,513 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>asdljl · 作品集 | 桌面应用与网站</title>
+<meta name="description" content="asdljl 的个人作品集：用 Tauri 与 React / Vue 做的桌面小工具与网站，这里是我做过的东西的统一入口。" />
+<meta name="theme-color" content="#F7F0DF" />
+
+<meta property="og:type" content="website" />
+<meta property="og:title" content="asdljl · 作品集" />
+<meta property="og:description" content="桌面应用与网站的统一入口：Git Assistant、个人工作台……" />
+<meta property="og:image" content="https://asdljl.github.io/assets/cover-workbench.jpg" />
+<meta name="twitter:card" content="summary_large_image" />
+
+<link rel="preload" href="assets/zpix.woff2" as="font" type="font/woff2" crossorigin />
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect width='16' height='16' fill='%2333422F'/%3E%3Crect x='2' y='2' width='12' height='12' fill='%235F8C51'/%3E%3Crect x='4' y='6' width='2' height='6' fill='%23F7F0DF'/%3E%3Crect x='10' y='6' width='2' height='6' fill='%23F7F0DF'/%3E%3Crect x='6' y='4' width='4' height='2' fill='%23F7F0DF'/%3E%3Crect x='6' y='9' width='4' height='2' fill='%23F7F0DF'/%3E%3C/svg%3E" />
+
+<style>
+  @font-face{
+    font-family:"Zpix";
+    src:url("assets/zpix.woff2") format("woff2");
+    font-display:swap;
+  }
+  :root{
+    --paper:#F7F0DF;
+    --paper-2:#EFE4CB;
+    --paper-3:#E7D9BC;
+    --ink:#33422F;
+    --ink-soft:#5C6B54;
+    --moss:#5F8C51;
+    --moss-dark:#436B39;
+    --clay:#C97B5A;
+    --sun:#E0A93B;
+    --edge:2px solid var(--ink);
+    --drop:3px 3px 0 var(--ink);
+    --drop-sm:2px 2px 0 var(--ink);
+  }
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{
+    margin:0;
+    background-color:var(--paper);
+    background-image:
+      linear-gradient(rgba(51,66,47,.045) 1px,transparent 1px),
+      linear-gradient(90deg,rgba(51,66,47,.045) 1px,transparent 1px);
+    background-size:8px 8px;
+    color:var(--ink);
+    font-family:Zpix,ui-monospace,"Courier New",monospace;
+    font-size:14px;
+    line-height:1.9;
+    -webkit-font-smoothing:none;
+    image-rendering:pixelated;
+  }
+  a{color:inherit}
+  img{display:block;max-width:100%}
+  .wrap{width:100%;max-width:1080px;margin:0 auto;padding:0 22px}
+
+  /* ---------- 顶栏 ---------- */
+  header.top{
+    position:sticky;top:0;z-index:30;
+    background:rgba(247,240,223,.94);
+    border-bottom:var(--edge);
+    backdrop-filter:blur(2px);
+  }
+  .top .wrap{display:flex;align-items:center;gap:16px;height:56px}
+  .brand{display:flex;align-items:center;gap:9px;text-decoration:none;font-size:16px}
+  .brand svg{width:22px;height:22px;flex:none;image-rendering:pixelated}
+  .brand small{font-size:12px;color:var(--ink-soft);padding-left:9px;border-left:1px solid rgba(51,66,47,.3);line-height:1}
+  nav.top-nav{margin-left:auto;display:flex;align-items:center;gap:6px}
+  nav.top-nav a{
+    text-decoration:none;font-size:12px;padding:5px 10px;
+    border:2px solid transparent;
+  }
+  nav.top-nav a:hover{border:var(--edge);background:var(--paper-2);box-shadow:var(--drop-sm)}
+
+  /* ---------- 首屏 ---------- */
+  .hero{padding:46px 0 40px}
+  .hero-grid{display:grid;grid-template-columns:1.08fr .92fr;gap:40px;align-items:center}
+  .kicker{
+    display:inline-flex;align-items:center;gap:7px;
+    font-size:12px;padding:4px 10px;border:var(--edge);background:var(--paper-2);
+    box-shadow:var(--drop-sm);margin-bottom:18px;
+  }
+  .kicker i{width:8px;height:8px;background:var(--moss);display:block}
+  h1{margin:0 0 14px;font-size:32px;line-height:1.55;font-weight:normal;letter-spacing:1px}
+  h1 .hl{
+    color:var(--moss-dark);position:relative;white-space:nowrap;
+    background:linear-gradient(transparent 62%,rgba(224,169,59,.55) 62%,rgba(224,169,59,.55) 92%,transparent 92%);
+  }
+  .lead{margin:0 0 22px;font-size:12px;line-height:2.1;color:var(--ink-soft);max-width:44ch}
+  .cta{display:flex;flex-wrap:wrap;gap:10px;margin-bottom:24px}
+  .facts{display:flex;gap:22px;margin:0;padding:0;list-style:none;font-size:12px;color:var(--ink-soft)}
+  .facts b{display:block;font-size:20px;color:var(--ink);line-height:1.4}
+
+  /* 首屏右栏：大图为主，小图压在右下角 */
+  .hero-side{display:flex;flex-direction:column;gap:10px}
+  .hero-art{position:relative;width:100%;aspect-ratio:16/12.4}
+  .shot{
+    position:absolute;margin:0;border:var(--edge);background:var(--paper-2);
+    box-shadow:5px 5px 0 var(--ink);overflow:hidden;
+  }
+  .shot img{width:100%;height:auto;aspect-ratio:16/9;object-fit:cover}
+  .shot-a{width:82%;top:0;left:0;transform:rotate(-1.8deg);z-index:1}
+  .shot-b{width:56%;bottom:0;right:0;transform:rotate(2.2deg);z-index:2}
+  .art-note{margin:0;font-size:12px;line-height:1.7;color:var(--ink-soft);text-align:right}
+
+  /* ---------- 按钮 ---------- */
+  .btn{
+    display:inline-flex;align-items:center;justify-content:center;gap:6px;
+    padding:8px 14px;font-size:12px;line-height:1.4;text-decoration:none;
+    background:var(--paper-2);border:var(--edge);box-shadow:var(--drop);
+    color:var(--ink);cursor:pointer;font-family:inherit;
+    transition:transform .08s steps(2),box-shadow .08s steps(2);
+  }
+  .btn:hover{transform:translate(-1px,-1px);box-shadow:4px 4px 0 var(--ink)}
+  .btn:active{transform:translate(2px,2px);box-shadow:1px 1px 0 var(--ink)}
+  .btn-primary{background:var(--moss);color:#FBF6E7;border-color:var(--ink)}
+  .btn-primary:hover{background:var(--moss-dark)}
+  .btn-sm{padding:5px 9px;font-size:12px;box-shadow:var(--drop-sm)}
+  .btn[aria-disabled="true"]{opacity:.55;pointer-events:none}
+
+  /* ---------- 区块标题 ---------- */
+  section{padding:18px 0 8px}
+  .sec-head{display:flex;align-items:flex-end;gap:12px;margin-bottom:18px;flex-wrap:wrap}
+  .sec-head h2{margin:0;font-size:24px;font-weight:normal;line-height:1.5}
+  .sec-head span{font-size:12px;color:var(--ink-soft);padding-bottom:4px}
+  .sec-head .rule{flex:1;height:0;border-top:var(--edge);opacity:.35;margin-bottom:8px;min-width:20px}
+
+  /* ---------- 筛选 ---------- */
+  .filters{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:18px}
+  .chip{
+    display:inline-flex;align-items:center;gap:7px;
+    padding:5px 11px;font-size:12px;font-family:inherit;cursor:pointer;
+    background:var(--paper);border:var(--edge);box-shadow:var(--drop-sm);color:var(--ink);
+    transition:transform .08s steps(2),box-shadow .08s steps(2);
+  }
+  .chip:hover{transform:translate(-1px,-1px);box-shadow:3px 3px 0 var(--ink)}
+  .chip[aria-pressed="true"]{background:var(--ink);color:#F7F0DF}
+  .chip b{font-weight:normal;padding:0 5px;border:1px solid currentColor;font-size:12px;line-height:1.4}
+
+  /* ---------- 卡片 ---------- */
+  .grid{display:grid;grid-template-columns:1fr 1fr;gap:22px}
+  .work{
+    display:flex;flex-direction:column;background:var(--paper);
+    border:var(--edge);box-shadow:var(--drop);overflow:hidden;
+    transition:transform .1s steps(2),box-shadow .1s steps(2);
+  }
+  .work:hover{transform:translate(-2px,-2px);box-shadow:5px 5px 0 var(--ink)}
+  .work[hidden]{display:none}
+  .cover{position:relative;display:block;border-bottom:var(--edge);background:var(--paper-3)}
+  .cover img{width:100%;aspect-ratio:16/9;object-fit:cover}
+  .badge{
+    position:absolute;left:8px;top:8px;display:inline-block;
+    padding:2px 8px;font-size:12px;line-height:1.6;
+    border:var(--edge);box-shadow:var(--drop-sm);background:var(--paper);
+  }
+  .badge-soft{background:var(--moss);color:#FBF6E7}
+  .badge-web{background:var(--clay);color:#FBF6E7}
+  .work .body{padding:14px 15px 15px;display:flex;flex-direction:column;flex:1}
+  .work h3{margin:0 0 2px;font-size:18px;font-weight:normal;line-height:1.5;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+  .work .sub{margin:0 0 9px;font-size:12px;color:var(--clay)}
+  .work .desc{margin:0 0 12px;font-size:12px;line-height:2;color:var(--ink-soft)}
+  .tech{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 14px;padding:0;list-style:none}
+  .tech li{font-size:12px;line-height:1.7;padding:0 6px;border:1px solid rgba(51,66,47,.35);background:var(--paper-2)}
+  .work .links{margin-top:auto;display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+  .ver{font-size:12px;color:var(--ink-soft);margin-left:auto}
+
+  /* 空位卡片 */
+  .slot{
+    grid-column:1 / -1;
+    display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;
+    min-height:240px;padding:32px;text-align:center;
+    background:
+      repeating-linear-gradient(45deg,rgba(51,66,47,.05) 0 8px,transparent 8px 16px),
+      var(--paper-2);
+    border:2px dashed rgba(51,66,47,.55);color:var(--ink-soft);
+  }
+  .slot b{font-size:16px;color:var(--ink);font-weight:normal}
+  .slot span{font-size:12px;line-height:1.9;max-width:30ch}
+  .slot[hidden]{display:none}
+
+  /* ---------- 关于 ---------- */
+  .about{display:grid;grid-template-columns:1.15fr .85fr;gap:24px;margin-top:8px}
+  .panel{border:var(--edge);background:var(--paper);box-shadow:var(--drop);padding:16px 17px}
+  .panel h3{margin:0 0 10px;font-size:16px;font-weight:normal;display:flex;align-items:center;gap:8px}
+  .panel h3 i{width:8px;height:8px;background:var(--sun);display:block}
+  .panel p{margin:0 0 10px;font-size:12px;line-height:2.1;color:var(--ink-soft)}
+  .panel p:last-child{margin-bottom:0}
+  .now{margin:0;padding:0;list-style:none;font-size:12px}
+  .now li{display:flex;gap:9px;padding:7px 0;border-bottom:1px dashed rgba(51,66,47,.25);line-height:1.9}
+  .now li:last-child{border-bottom:none}
+  .now li em{font-style:normal;color:var(--moss-dark);flex:none;width:5.2em}
+
+  /* ---------- 页脚 ---------- */
+  footer{margin-top:34px;border-top:3px solid var(--ink);background:var(--paper-2);padding:20px 0 26px}
+  .foot{display:flex;align-items:center;gap:14px;flex-wrap:wrap;font-size:12px;color:var(--ink-soft)}
+  .foot a{text-decoration:none;border-bottom:1px dashed rgba(51,66,47,.4)}
+  .foot a:hover{color:var(--ink);border-bottom-style:solid}
+  .foot .sp{margin-left:auto}
+
+  /* ---------- 动效 ---------- */
+  .fade{opacity:0;transform:translateY(10px);transition:opacity .3s steps(4),transform .3s steps(4)}
+  .fade.in{opacity:1;transform:none}
+  @media (prefers-reduced-motion:reduce){
+    .fade{opacity:1;transform:none;transition:none}
+    .btn,.chip,.work{transition:none}
+    html{scroll-behavior:auto}
+  }
+
+  /* ---------- 响应式 ---------- */
+  @media (max-width:900px){
+    .hero-grid{grid-template-columns:1fr;gap:24px}
+    .hero-art{aspect-ratio:16/10}
+    .grid,.about{grid-template-columns:1fr}
+    h1{font-size:24px}
+    .sec-head h2{font-size:20px}
+  }
+  @media (max-width:560px){
+    .wrap{padding:0 15px}
+    .hero{padding:30px 0 26px}
+    .brand small{display:none}
+    .facts{gap:16px}
+    .foot .sp{margin-left:0;width:100%;height:0}
+  }
+</style>
+</head>
+<body>
+
+<header class="top">
+  <div class="wrap">
+    <a class="brand" href="#top" aria-label="回到首页">
+      <svg viewBox="0 0 16 16" aria-hidden="true"><rect width="16" height="16" fill="#33422F"/><rect x="2" y="2" width="12" height="12" fill="#5F8C51"/><rect x="4" y="6" width="2" height="6" fill="#F7F0DF"/><rect x="10" y="6" width="2" height="6" fill="#F7F0DF"/><rect x="6" y="4" width="4" height="2" fill="#F7F0DF"/><rect x="6" y="9" width="4" height="2" fill="#F7F0DF"/></svg>
+      asdljl
+      <small>作品集</small>
+    </a>
+    <nav class="top-nav">
+      <a href="#works">作品</a>
+      <a href="#about">关于</a>
+      <a href="https://github.com/asdljl" target="_blank" rel="noreferrer">GitHub ↗</a>
+    </nav>
+  </div>
+</header>
+
+<main id="top">
+  <div class="wrap">
+
+    <!-- 首屏 -->
+    <section class="hero">
+      <div class="hero-grid">
+        <div>
+          <span class="kicker"><i></i>独立开发者 · 桌面应用 &amp; 网站</span>
+          <h1>把每天重复的活儿<br />做成顺手的<span class="hl">小工具</span></h1>
+          <p class="lead">
+            不喜欢在命令行里反复贴同一串配置，也不喜欢把日程记在三个地方。
+            于是用 Tauri 加上 React / Vue，把这些零碎的麻烦收进一个个像素风的桌面小软件里。
+            这里是我做过的东西的统一入口。
+          </p>
+          <div class="cta">
+            <a class="btn btn-primary" href="#works">看看作品 ↓</a>
+            <a class="btn" href="https://github.com/asdljl" target="_blank" rel="noreferrer">GitHub</a>
+          </div>
+          <ul class="facts">
+            <li><b id="stat-total">2</b>个作品</li>
+            <li><b>2</b>个桌面端</li>
+            <li><b>100%</b>开源</li>
+          </ul>
+        </div>
+
+        <div class="hero-side">
+          <div class="hero-art" aria-hidden="true">
+            <div class="shot shot-a">
+              <img src="assets/cover-workbench.jpg" alt="" />
+            </div>
+            <div class="shot shot-b">
+              <img src="assets/cover-git-assistant.png" alt="" />
+            </div>
+          </div>
+          <p class="art-note">↑ 个人工作台 · Git Assistant</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- 作品 -->
+    <section id="works">
+      <div class="sec-head">
+        <h2>作品</h2>
+        <span>按类型筛选</span>
+        <div class="rule"></div>
+      </div>
+
+      <div class="filters" role="group" aria-label="作品分类">
+        <button class="chip" data-filter="all" aria-pressed="true">全部 <b id="count-all">2</b></button>
+        <button class="chip" data-filter="software" aria-pressed="false">软件类 <b id="count-software">2</b></button>
+        <button class="chip" data-filter="web" aria-pressed="false">网站类 <b id="count-web">0</b></button>
+      </div>
+
+      <div class="grid" id="grid">
+
+        <!-- ===== 作品卡片模板：新增作品时复制整个 article 改内容即可 =====
+             分类：data-cat="software" 或 data-cat="web"
+             版本/下载自动填充：data-repo="owner/repo"（读取该仓库最新 Release）  -->
+
+        <article class="work fade" data-cat="software">
+          <a class="cover" href="https://asdljl.github.io/git-assistant/" target="_blank" rel="noreferrer">
+            <img src="assets/cover-git-assistant.png" alt="Git Assistant 界面截图，显示仓库拉取表单与实时进度" />
+            <span class="badge badge-soft">软件</span>
+          </a>
+          <div class="body">
+            <h3>Git Assistant</h3>
+            <p class="sub">Git 项目拉取与初始化工具</p>
+            <p class="desc">
+              填地址、选目录、点拉取，然后按项目写入 git config --local。
+              带 Git 环境门禁、实时进度与取消、代理与多身份复用，写坏可回滚，写完回读校验。
+            </p>
+            <ul class="tech">
+              <li>Tauri 2</li><li>React 19</li><li>TypeScript</li><li>Rust</li><li>Tailwind v4</li>
+            </ul>
+            <div class="links">
+              <a class="btn btn-primary btn-sm" data-role="dl" data-repo="asdljl/git-assistant" href="https://github.com/asdljl/git-assistant/releases/latest" target="_blank" rel="noreferrer">↓ 下载</a>
+              <a class="btn btn-sm" href="https://asdljl.github.io/git-assistant/" target="_blank" rel="noreferrer">官网</a>
+              <a class="btn btn-sm" href="https://github.com/asdljl/git-assistant" target="_blank" rel="noreferrer">源码</a>
+              <span class="ver" data-role="ver" data-repo="asdljl/git-assistant">v0.1.0</span>
+            </div>
+          </div>
+        </article>
+
+        <article class="work fade" data-cat="software">
+          <a class="cover" href="https://github.com/asdljl/personal-workbench" target="_blank" rel="noreferrer">
+            <img src="assets/cover-workbench.jpg" alt="个人工作台插画：桌面上显示日历与任务卡片的显示器" />
+            <span class="badge badge-soft">软件</span>
+          </a>
+          <div class="body">
+            <h3>个人工作台</h3>
+            <p class="sub">游戏活动管理 / 任务与提醒</p>
+            <p class="desc">
+              单人用的桌面工作台：业务、活动、任务模板与提醒串成一条线，
+              支持批量生成任务、多段周期、托盘驻留与全局快捷键，数据落在本地 SQLite，自动更新。
+            </p>
+            <ul class="tech">
+              <li>Tauri 2</li><li>Vue 3</li><li>TypeScript</li><li>SQLite</li><li>Vitest</li>
+            </ul>
+            <div class="links">
+              <a class="btn btn-primary btn-sm" data-role="dl" data-repo="asdljl/personal-workbench" href="https://github.com/asdljl/personal-workbench/releases/latest" target="_blank" rel="noreferrer">↓ 下载</a>
+              <a class="btn btn-sm" href="https://github.com/asdljl/personal-workbench" target="_blank" rel="noreferrer">源码</a>
+              <a class="btn btn-sm" href="https://github.com/asdljl/personal-workbench/releases" target="_blank" rel="noreferrer">更新日志</a>
+              <span class="ver" data-role="ver" data-repo="asdljl/personal-workbench">v0.2.1</span>
+            </div>
+          </div>
+        </article>
+
+        <div class="slot" id="slot" hidden>
+          <b>这里还空着</b>
+          <span>网站类作品正在筹备。想先看看我做的页面，可以逛逛上面两个项目的官网。</span>
+          <a class="btn btn-sm" href="#works" data-reset>看全部作品</a>
+        </div>
+
+      </div>
+    </section>
+
+    <!-- 关于 -->
+    <section id="about">
+      <div class="sec-head">
+        <h2>关于</h2>
+        <span>一点背景</span>
+        <div class="rule"></div>
+      </div>
+
+      <div class="about">
+        <div class="panel fade">
+          <h3><i></i>在做什么</h3>
+          <p>
+            主要写桌面端：外壳用 Tauri，前端按项目需要选 React 或 Vue。
+            喜欢把「安装包小、启动快、数据留在本地」当成硬指标，所以很少选 Electron 那一路。
+          </p>
+          <p>
+            也做网站。这个作品集和上面两个项目的官网都是纯静态页面，没有构建依赖，改完推上去就生效。
+          </p>
+        </div>
+
+        <div class="panel fade">
+          <h3><i></i>最近在折腾</h3>
+          <ul class="now">
+            <li><em>技术栈</em><span>Tauri 2 / React 19 / Vue 3 / Rust / SQLite</span></li>
+            <li><em>在写</em><span>个人工作台的多端同步</span></li>
+            <li><em>想做的</em><span>一个能把零散笔记串起来的小站</span></li>
+            <li><em>联系方式</em><span><a href="https://github.com/asdljl" target="_blank" rel="noreferrer">GitHub @asdljl</a></span></li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+  </div>
+</main>
+
+<footer>
+  <div class="wrap foot">
+    <span>© 2026 asdljl</span>
+    <a href="https://github.com/asdljl" target="_blank" rel="noreferrer">GitHub</a>
+    <a href="https://github.com/asdljl/asdljl.github.io" target="_blank" rel="noreferrer">本站源码</a>
+    <span class="sp">像素风 · 纯静态 · 无追踪</span>
+  </div>
+</footer>
+
+<script>
+(function () {
+  /* ---------------- 分类筛选 ---------------- */
+  var chips = Array.prototype.slice.call(document.querySelectorAll('.chip'));
+  var cards = Array.prototype.slice.call(document.querySelectorAll('.work'));
+  var slot = document.getElementById('slot');
+
+  var counts = { all: cards.length, software: 0, web: 0 };
+  cards.forEach(function (c) { counts[c.dataset.cat] = (counts[c.dataset.cat] || 0) + 1; });
+  document.getElementById('count-all').textContent = counts.all;
+  document.getElementById('count-software').textContent = counts.software;
+  document.getElementById('count-web').textContent = counts.web;
+  document.getElementById('stat-total').textContent = counts.all;
+
+  function apply(filter) {
+    var shown = 0;
+    cards.forEach(function (card) {
+      var hit = filter === 'all' || card.dataset.cat === filter;
+      card.hidden = !hit;
+      if (hit) shown++;
+    });
+    chips.forEach(function (chip) {
+      chip.setAttribute('aria-pressed', String(chip.dataset.filter === filter));
+    });
+    // 该分类下没有作品时，显示“空位”提示（仅网站类这种确实为空的分类）
+    slot.hidden = shown > 0;
+  }
+
+  chips.forEach(function (chip) {
+    chip.addEventListener('click', function () { apply(chip.dataset.filter); });
+  });
+  var reset = document.querySelector('[data-reset]');
+  if (reset) reset.addEventListener('click', function () { apply('all'); });
+
+  /* ---------------- 从 GitHub 取最新版本与安装包直链 ---------------- */
+  var CACHE_KEY = 'portfolio-releases-v1';
+  var TTL = 10 * 60 * 1000;
+
+  function readCache() {
+    try {
+      var raw = localStorage.getItem(CACHE_KEY);
+      if (!raw) return {};
+      var obj = JSON.parse(raw);
+      return (obj && Date.now() - obj.at < TTL) ? obj.data : {};
+    } catch (e) { return {}; }
+  }
+  function writeCache(data) {
+    try { localStorage.setItem(CACHE_KEY, JSON.stringify({ at: Date.now(), data: data })); } catch (e) {}
+  }
+
+  var repos = {};
+  Array.prototype.forEach.call(document.querySelectorAll('[data-repo]'), function (el) {
+    repos[el.dataset.repo] = true;
+  });
+
+  function human(bytes) {
+    if (!bytes) return '';
+    var mb = bytes / 1048576;
+    return mb >= 1 ? mb.toFixed(1) + ' MB' : Math.round(bytes / 1024) + ' KB';
+  }
+
+  function paint(repo, rel) {
+    if (!rel || !rel.tag_name) return;
+    Array.prototype.forEach.call(document.querySelectorAll('.ver[data-repo="' + repo + '"]'), function (el) {
+      el.textContent = rel.tag_name;
+    });
+    var exe = (rel.assets || []).filter(function (a) { return /\.exe$/i.test(a.name); })[0];
+    if (!exe) return;
+    Array.prototype.forEach.call(document.querySelectorAll('[data-role="dl"][data-repo="' + repo + '"]'), function (el) {
+      el.href = exe.browser_download_url;
+      el.title = exe.name + (exe.size ? ' · ' + human(exe.size) : '');
+    });
+  }
+
+  var cache = readCache();
+  Object.keys(repos).forEach(function (repo) {
+    if (cache[repo]) { paint(repo, cache[repo]); return; }
+    fetch('https://api.github.com/repos/' + repo + '/releases/latest')
+      .then(function (r) { return r.ok ? r.json() : null; })
+      .then(function (rel) {
+        if (!rel || !rel.tag_name) return;
+        cache[repo] = {
+          tag_name: rel.tag_name,
+          assets: (rel.assets || []).map(function (a) {
+            return { name: a.name, size: a.size, browser_download_url: a.browser_download_url };
+          })
+        };
+        writeCache(cache);
+        paint(repo, cache[repo]);
+      })
+      .catch(function () { /* 离线或限流时保持 releases/latest 兜底 */ });
+  });
+
+  /* ---------------- 滚动淡入 ---------------- */
+  var fades = Array.prototype.slice.call(document.querySelectorAll('.fade'));
+  if ('IntersectionObserver' in window && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    var io = new IntersectionObserver(function (entries) {
+      entries.forEach(function (en) {
+        if (en.isIntersecting) { en.target.classList.add('in'); io.unobserve(en.target); }
+      });
+    }, { rootMargin: '0px 0px -8% 0px' });
+    fades.forEach(function (el) { io.observe(el); });
+  } else {
+    fades.forEach(function (el) { el.classList.add('in'); });
+  }
+})();
+</script>
+</body>
+</html>
