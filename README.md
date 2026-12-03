@@ -39,4 +39,6 @@ python -m http.server 4400
 - 字体：`assets/zpix.ttf`（Zpix 像素字体，SIL OFL），字号统一用 12 的倍数额外清晰。
 - 封面图：`assets/cover-git-assistant.png` 为真实界面截图；`assets/cover-workbench.jpg` 为像素插画。
 - 版本号与下载链接来自 GitHub API，有 10 分钟 localStorage 缓存，避免频繁请求被限流；取不到时按钮退回 `releases/latest`。
+  - **注意**：匿名调用 `api.github.com` 的配额是每 IP 每小时 60 次，共享出口 IP（公司网络、公共代理）很容易被用光。被限流时页面显示「最新版」并让按钮跳转到 Releases 页，功能不受影响，只是拿不到 `.exe` 直链。
+  - 想让下载永远是直链且不受限流影响：每次发版时给 Release 额外传一份固定文件名的副本（如 `GitAssistant-Setup.exe`），然后把按钮写死成 `https://github.com/<owner>/<repo>/releases/latest/download/GitAssistant-Setup.exe`。
 - 署名、简介、联系方式都在 `index.html` 里直接改文字即可，没有外置配置文件。
