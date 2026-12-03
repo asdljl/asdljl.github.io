@@ -6,6 +6,7 @@
 <title>asdljl · 作品集 | 桌面应用与网站</title>
 <meta name="description" content="asdljl 的个人作品集：用 Tauri 与 React / Vue 做的桌面小工具与网站，这里是我做过的东西的统一入口。" />
 <meta name="theme-color" content="#F7F0DF" />
+<script>document.documentElement.classList.add('js');</script>
 
 <meta property="og:type" content="website" />
 <meta property="og:title" content="asdljl · 作品集" />
@@ -200,10 +201,11 @@
   .foot .sp{margin-left:auto}
 
   /* ---------- 动效 ---------- */
-  .fade{opacity:0;transform:translateY(10px);transition:opacity .3s steps(4),transform .3s steps(4)}
-  .fade.in{opacity:1;transform:none}
+  /* 只有 JS 可用时才默认隐藏，避免禁用脚本时内容不可见 */
+  html.js .fade{opacity:0;transform:translateY(10px);transition:opacity .3s steps(4),transform .3s steps(4)}
+  html.js .fade.in{opacity:1;transform:none}
   @media (prefers-reduced-motion:reduce){
-    .fade{opacity:1;transform:none;transition:none}
+    html.js .fade{opacity:1;transform:none;transition:none}
     .btn,.chip,.work{transition:none}
     html{scroll-behavior:auto}
   }
@@ -497,6 +499,9 @@
 
   /* ---------------- 滚动淡入 ---------------- */
   var fades = Array.prototype.slice.call(document.querySelectorAll('.fade'));
+  var revealAll = function () {
+    fades.forEach(function (el) { el.classList.add('in'); });
+  };
   if ('IntersectionObserver' in window && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
     var io = new IntersectionObserver(function (entries) {
       entries.forEach(function (en) {
@@ -504,8 +509,13 @@
       });
     }, { rootMargin: '0px 0px -8% 0px' });
     fades.forEach(function (el) { io.observe(el); });
+    // 兜底：某些环境（后台标签页、无头渲染、被节流的 iframe）不会派发观察器回调，
+    // 2.5 秒内一条都没显示就直接全部显示，避免内容永久不可见
+    setTimeout(function () {
+      if (document.querySelectorAll('.fade.in').length === 0) revealAll();
+    }, 2500);
   } else {
-    fades.forEach(function (el) { el.classList.add('in'); });
+    revealAll();
   }
 })();
 </script>
